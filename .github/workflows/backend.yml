@@ -3,7 +3,7 @@ name: Backend workflow
 on:
   push:
     branches:
-      - main
+      - migration/azure-container-app-vers-k8s
     paths:
       - "backend/**"
   workflow_dispatch:
@@ -46,23 +46,14 @@ jobs:
         run: ./mvnw test
 
       # ===================================================
-      # Azure login via OIDC
+      # Docker Hub login
       # ===================================================
 
-      - name: Login to Azure
-        uses: azure/login@v2
+      - name: Login to Docker Hub
+        uses: docker/login-action@v4
         with:
-          client-id: ${{ secrets.AZURE_CLIENT_ID }}
-          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
-          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
-
-      # ===================================================
-      # Login to ACR
-      # ===================================================
-
-      - name: Login to ACR
-        run: |
-          az acr login --name "${{ vars.ACR_NAME }}"
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       # ===================================================
       # Docker build
@@ -72,7 +63,7 @@ jobs:
         working-directory: backend
         run: |
           docker build \
-            -t "${{ vars.ACR_NAME }}.azurecr.io/${{ vars.IMAGE_NAME }}:${{ github.sha }}" \
+            -t "${{ vars.ACR_NAME_MIGRATION }}/${{ vars.IMAGE_NAME_MIGRATION }}:${{ github.sha }}" \
             .
 
       # ===================================================
@@ -82,16 +73,16 @@ jobs:
       - name: Push Docker image
         run: |
           docker push \
-            "${{ vars.ACR_NAME }}.azurecr.io/${{ vars.IMAGE_NAME }}:${{ github.sha }}"
+            "${{ vars.ACR_NAME_MIGRATION }}/${{ vars.IMAGE_NAME_MIGRATION }}:${{ github.sha }}"
 
       # ===================================================
       # Deploy new Container Apps revision
       # ===================================================
 
-      - name: Deploy Container App
-        uses: azure/container-apps-deploy-action@v1
-        with:
-          acrName: ${{ vars.ACR_NAME }}
-          containerAppName: ${{ vars.CONTAINER_APP_NAME }}
-          resourceGroup: ${{ vars.RESOURCE_GROUP }}
-          imageToDeploy: ${{ vars.ACR_NAME }}.azurecr.io/${{ vars.IMAGE_NAME }}:${{ github.sha }}
+      # - name: Deploy Container App
+      #   uses: azure/container-apps-deploy-action@v1
+      #   with:
+      #     acrName: ${{ vars.ACR_NAME }}
+      #     containerAppName: ${{ vars.CONTAINER_APP_NAME }}
+      #     resourceGroup: ${{ vars.RESOURCE_GROUP }}
+      #     imageToDeploy: ${{ vars.ACR_NAME }}.azurecr.io/${{ vars.IMAGE_NAME }}:${{ github.sha }}
