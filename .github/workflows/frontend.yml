@@ -64,27 +64,40 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      # ===================================================
-      # Docker Build
-      # ===================================================
-
-      - name: Build Docker image
-        working-directory: frontend
+      - name: Setup Buildx
         run: |
-          docker build \
+          docker buildx create --use
+
+      - name: Build and Push
+        run: |
+          docker buildx build \
+            --platform linux/amd64,linux/arm64 \
             --build-arg VITE_API_BASE_URL="${{ vars.VITE_API_BASE_URL_MIGRATION }}" \
             --build-arg VITE_GOOGLE_CLIENT_ID="${{ vars.VITE_GOOGLE_CLIENT_ID }}" \
             -t "${{ vars.ACR_NAME_MIGRATION }}/${{ vars.IMAGE_NAME_FRONTEND_MIGRATION }}:${{ github.sha }}" \
-            .
+            --push .
 
-      # ===================================================
-      # Push image
-      # ===================================================
+      # # ===================================================
+      # # Docker Build
+      # # ===================================================
 
-      - name: Push Docker image
-        run: |
-          docker push \
-            "${{ vars.ACR_NAME_MIGRATION }}/${{ vars.IMAGE_NAME_FRONTEND_MIGRATION }}:${{ github.sha }}"
+      # - name: Build Docker image
+      #   working-directory: frontend
+      #   run: |
+      #     docker build \
+      #       --build-arg VITE_API_BASE_URL="${{ vars.VITE_API_BASE_URL_MIGRATION }}" \
+      #       --build-arg VITE_GOOGLE_CLIENT_ID="${{ vars.VITE_GOOGLE_CLIENT_ID }}" \
+      #       -t "${{ vars.ACR_NAME_MIGRATION }}/${{ vars.IMAGE_NAME_FRONTEND_MIGRATION }}:${{ github.sha }}" \
+      #       .
+
+      # # ===================================================
+      # # Push image
+      # # ===================================================
+
+      # - name: Push Docker image
+      #   run: |
+      #     docker push \
+      #       "${{ vars.ACR_NAME_MIGRATION }}/${{ vars.IMAGE_NAME_FRONTEND_MIGRATION }}:${{ github.sha }}"
 
       # # ===================================================
       # # Deploy to Azure Static Web Apps

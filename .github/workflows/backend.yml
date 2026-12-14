@@ -55,25 +55,36 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      # ===================================================
-      # Docker build
-      # ===================================================
-
-      - name: Build Docker image
-        working-directory: backend
+      - name: Setup Buildx
         run: |
-          docker build \
+          docker buildx create --use
+
+      - name: Build and Push
+        run: |
+          docker buildx build \
+            --platform linux/amd64,linux/arm64 \
             -t "${{ vars.ACR_NAME_MIGRATION }}/${{ vars.IMAGE_NAME_MIGRATION }}:${{ github.sha }}" \
-            .
+            --push .
 
-      # ===================================================
-      # Push image
-      # ===================================================
+      # # ===================================================
+      # # Docker build
+      # # ===================================================
 
-      - name: Push Docker image
-        run: |
-          docker push \
-            "${{ vars.ACR_NAME_MIGRATION }}/${{ vars.IMAGE_NAME_MIGRATION }}:${{ github.sha }}"
+      # - name: Build Docker image
+      #   working-directory: backend
+      #   run: |
+      #     docker build \
+      #       -t "${{ vars.ACR_NAME_MIGRATION }}/${{ vars.IMAGE_NAME_MIGRATION }}:${{ github.sha }}" \
+      #       .
+
+      # # ===================================================
+      # # Push image
+      # # ===================================================
+
+      # - name: Push Docker image
+      #   run: |
+      #     docker push \
+      #       "${{ vars.ACR_NAME_MIGRATION }}/${{ vars.IMAGE_NAME_MIGRATION }}:${{ github.sha }}"
 
       # ===================================================
       # Deploy new Container Apps revision
