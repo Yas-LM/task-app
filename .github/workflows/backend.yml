@@ -60,7 +60,7 @@ jobs:
           docker buildx create --use
 
       - name: Build and Push
-        working-directory: frontend
+        working-directory: backend
         run: |
           docker buildx build \
             --platform linux/amd64,linux/arm64 \
