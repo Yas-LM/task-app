@@ -1,0 +1,9 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://postgres-svc:5432/dbtask_dev
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+
+app:
+  security:
+    google-client-id: 612101287343-cotkdfgaudtp5cd4u6pabkgql764g6m6.apps.googleusercontent.com
